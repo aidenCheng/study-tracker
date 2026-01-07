@@ -1,0 +1,8 @@
+{
+  "name": "学习计划与打卡统计助手",
+  "short_name": "学习计划",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f3f6fb",
+  "theme_color": "#254c9a"
+}

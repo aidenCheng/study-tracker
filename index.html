@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>学习计划与打卡统计助手</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#254c9a">
+
+  <!-- iOS -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="学习计划">
+
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app">
+    <!-- Left rail -->
+    <aside class="rail" id="rail">
+      <div class="rail-btn" id="railToggle" title="展开/收起">≡</div>
+      <div class="rail-items">
+        <button class="rail-item active" data-route="plan">计划</button>
+        <button class="rail-item" data-route="stats">统计</button>
+        <button class="rail-item" data-route="badges">勋章</button>
+        <button class="rail-item" data-route="grades">成绩</button>
+        <button class="rail-item" data-route="rewards">积分</button>
+        <button class="rail-item" data-route="settings">设置</button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <!-- Header banner -->
+      <section class="banner">
+        <div class="banner-title">学习计划与打卡统计助手</div>
+        <div class="banner-sub">你已坚持打卡 <b id="streakDays">105</b> 天，已累计完成 <b id="totalPlans">701</b> 个学习计划！</div>
+        <div class="banner-right">
+          <div class="pill">安安 ▾</div>
+        </div>
+      </section>
+
+      <!-- Metric cards -->
+      <section class="metrics" id="metrics">
+        <!-- injected by JS -->
+      </section>
+
+      <!-- Top tabs (like your screenshots) -->
+      <section class="tabs" id="tabs">
+        <button class="tab active" data-route="plan">学习计划</button>
+        <button class="tab" data-route="stats">统计图表汇总</button>
+        <button class="tab" data-route="badges">荣誉勋章墙</button>
+        <button class="tab" data-route="grades">成绩统计追踪</button>
+        <button class="tab" data-route="rewards">积分奖励商城</button>
+      </section>
+
+      <!-- Pages -->
+      <section class="page" id="page-plan"></section>
+      <section class="page hidden" id="page-stats"></section>
+      <section class="page hidden" id="page-badges"></section>
+      <section class="page hidden" id="page-grades"></section>
+      <section class="page hidden" id="page-rewards"></section>
+      <section class="page hidden" id="page-settings"></section>
+    </main>
+  </div>
+
+  <!-- Modals -->
+  <div class="modal hidden" id="modalAddPlan">
+    <div class="modal-card">
+      <div class="modal-hd">
+        <div class="modal-title">添加新计划</div>
+        <button class="x" data-close="#modalAddPlan">✕</button>
+      </div>
+
+      <div class="form">
+        <div class="row">
+          <div class="label">任务分类 *</div>
+          <select id="planCategory" class="input">
+            <option>英语</option><option>数学</option><option>语文</option><option>运动</option><option>化学</option>
+          </select>
+          <div class="label">任务名称 *</div>
+          <input id="planName" class="input" placeholder="例如：听读英语课文" />
+        </div>
+
+        <div class="row">
+          <div class="label">任务说明</div>
+          <textarea id="planDesc" class="input" rows="3" placeholder="例如：听英语，跟读课文"></textarea>
+        </div>
+
+        <div class="row">
+          <div class="label">计划用时（分钟）</div>
+          <input id="planMins" class="input" type="number" value="30" />
+          <div class="label">到时自动完成</div>
+          <label class="switch"><input id="planAutoDone" type="checkbox"/><span></span></label>
+        </div>
+
+        <div class="row">
+          <div class="label">重复频率 *</div>
+          <select id="planRepeat" class="input">
+            <option>每天</option>
+            <option selected>每周（自选日期）</option>
+            <option>每月</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <div class="label">每周：</div>
+          <div class="week" id="weekPick">
+            <button class="wk on">一</button><button class="wk on">二</button><button class="wk on">三</button>
+            <button class="wk on">四</button><button class="wk on">五</button><button class="wk on">六</button>
+            <button class="wk">日</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="label">起始日期 *</div>
+          <input id="planStart" class="input" type="date" />
+          <div class="label">至</div>
+          <input id="planEnd" class="input" type="date" />
+        </div>
+
+        <div class="row">
+          <div class="label">积分奖惩</div>
+          <label class="switch"><input id="planPointsOn" type="checkbox" checked /><span></span></label>
+        </div>
+
+        <div class="row">
+          <div class="label">完成奖励（分）</div>
+          <input id="planPointDone" class="input" type="number" value="2" />
+          <div class="label">未完成扣减（分）</div>
+          <input id="planPointMiss" class="input" type="number" value="-2" />
+        </div>
+
+        <div class="row">
+          <div class="label">逾期完成（分）</div>
+          <input id="planPointLate" class="input" type="number" value="1" />
+        </div>
+      </div>
+
+      <div class="modal-ft">
+        <button class="btn ghost" data-close="#modalAddPlan">取消</button>
+        <button class="btn" id="btnSavePlan">保存计划</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="modalCardSettings">
+    <div class="modal-card small">
+      <div class="modal-hd">
+        <div class="modal-title">统计卡片显示和隐藏设置</div>
+        <button class="x" data-close="#modalCardSettings">✕</button>
+      </div>
+      <div class="checklist" id="cardSettingsList"></div>
+      <div class="modal-ft">
+        <button class="btn ghost" data-close="#modalCardSettings">取消</button>
+        <button class="btn" id="btnSaveCardSettings">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="modalCriteria">
+    <div class="modal-card small">
+      <div class="modal-hd">
+        <div class="modal-title">达成条件</div>
+        <button class="x" data-close="#modalCriteria">✕</button>
+      </div>
+      <div class="radio-list" id="criteriaList"></div>
+      <div class="modal-ft">
+        <button class="btn ghost" data-close="#modalCriteria">取消</button>
+        <button class="btn" data-close="#modalCriteria">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
